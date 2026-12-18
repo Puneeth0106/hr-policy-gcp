@@ -34,11 +34,17 @@ candidates = get_retriever(vector_store, k=12).invoke(
 top = rerank("Can I take annual leave right before my last day?", candidates, top_n=5)
 ```
 
-The reranker also returns a **relevance score** per chunk. The guarded
-search tool - which every real code path now uses, the deployed app
-included - uses that score as a cutoff: if the best chunk scores below a
-threshold, the tool reports "not found" instead of returning a weak match
-(doc 15).
+The guarded search tool checks the category and source label before sending
+an excerpt to the reranker. It applies the **relevance score** cutoff to
+each excerpt and returns `NOT_FOUND` if none qualify. A malformed reranker
+response raises an error instead of being mistaken for no matching policy.
+Source labels identify the retrieved excerpts; the tool does not verify
+citations in the model's final answer.
+
+Run `python -m pytest -q tests/test_retrieval.py` after installing the
+retrieval dependencies and pytest. These tests use an in-memory Qdrant
+collection with fixed dense vectors and a simulated Jina HTTP response.
+They do not call a live provider or validate hybrid search or score calibration.
 
 ## Watch out for
 

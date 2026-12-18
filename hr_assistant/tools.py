@@ -49,10 +49,8 @@ def create_guarded_search_tool(vector_store):
     1. Retrieval is hard-filtered to config.HR_POLICY_CATEGORIES - non-HR
        chunks (Finance/Sales/Operations/Business) can never be returned by
        this tool at all, regardless of embedding similarity.
-    2. The reranked top result must clear config.RELEVANCE_THRESHOLD, or
-       the tool reports NOT_FOUND instead of a weak, technically-in-scope
-       match - this is what RELIABILITY_SYSTEM_PROMPT tells the agent to
-       treat as "politely refuse," not "guess anyway."
+    2. Only attributable excerpts that meet config.RELEVANCE_THRESHOLD
+       are presented to the agent. If none qualify, return NOT_FOUND.
     """
 
     @tool
@@ -68,17 +66,29 @@ def create_guarded_search_tool(vector_store):
             k=config.RERANK_CANDIDATE_K,
             filter_categories=config.HR_POLICY_CATEGORIES
         )
-        candidates = retriever.invoke(question)
+        candidates = []
+        for chunk in retriever.invoke(question):
+            source = chunk.metadata.get("source")
+            category = chunk.metadata.get("policy_category")
+            if (
+                isinstance(category, str)
+                and category in config.HR_POLICY_CATEGORIES
+                and isinstance(source, str)
+                and source.strip()
+                and source.isprintable()
+                and "]" not in source
+                and chunk.page_content.strip()
+            ):
+                candidates.append(chunk)
         if not candidates:
             return NOT_FOUND_SENTINEL
 
         ranked = rerank_with_scores(question, candidates, top_n=config.TOP_K_RESULTS)
-        if not ranked or ranked[0][1] < config.RELEVANCE_THRESHOLD:
-            return NOT_FOUND_SENTINEL
-
-        return "\n\n".join(
+        evidence = [
             f"[Source: {c.metadata['source']}] (relevance: {score:.2f})\n{c.page_content}"
             for c, score in ranked
-        )
+            if score >= config.RELEVANCE_THRESHOLD
+        ]
+        return "\n\n".join(evidence) if evidence else NOT_FOUND_SENTINEL
 
     return search_hr_policy

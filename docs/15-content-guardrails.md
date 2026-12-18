@@ -51,15 +51,13 @@ any department's data sitting in the same search space (doc 09).
 
 1. **Category filter at retrieval time.** Every chunk is labelled with a
    `policy_category`. The search tool filters Qdrant to *only* the 10 HR
-   categories. A Finance chunk is **impossible** to retrieve through this
-   tool - the database query itself excludes it.
-2. **A relevance-score floor after re-ranking.** Even inside HR, if the
-   best match scores below the threshold, the tool reports "not found"
-   instead of stretching a barely-related paragraph into an answer.
+   categories. Before reranking, the application rechecks each returned
+   category and requires a usable source label and nonblank text.
+2. **A relevance score floor after re-ranking.** The tool drops each
+   excerpt below the threshold. If none remain, it reports "not found".
 
-This is the difference between "the AI politely declined" (a behaviour,
-which can be argued with) and "the AI physically cannot see that data"
-(a fact, which can't).
+These checks depend on correct corpus labels. They limit the evidence
+returned by this search tool and do not verify the model's final answer.
 
 ## C. Identity lock - a system-prompt rule
 

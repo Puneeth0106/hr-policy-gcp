@@ -37,9 +37,28 @@ def rerank_with_scores(query: str, candidates: list, top_n: int = config.TOP_K_R
     )
     response.raise_for_status()
 
-    # results are ranked, each with an "index" back into the original list
-    ranked = response.json()["results"]
-    return [(candidates[r["index"]], r["relevance_score"]) for r in ranked]
+    payload = response.json()
+    rows = payload.get("results") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        raise TypeError("Invalid reranker result list")
+
+    ranked = []
+    seen = set()
+    for row in rows:
+        index = row.get("index") if isinstance(row, dict) else None
+        score = row.get("relevance_score") if isinstance(row, dict) else None
+        if (
+            type(index) is not int
+            or not 0 <= index < len(candidates)
+            or index in seen
+            or type(score) not in (int, float)
+            or not 0 <= score <= 1
+        ):
+            raise ValueError("Invalid reranker result: index or relevance score")
+        seen.add(index)
+        ranked.append((candidates[index], score))
+
+    return sorted(ranked, key=lambda result: result[1], reverse=True)[:top_n]
 
 
 def rerank(query: str,
