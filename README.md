@@ -2,9 +2,11 @@
 
 An HR policy assistant from the [HR RAG with GCP Academy project](https://github.com/d-hackmt/HR-RAG-WITH-GCP). The application uses hybrid retrieval, metadata filters, and reranking. The supplied deployment targets Cloud Run with Google OAuth and routes model calls through LiteLLM.
 
-## Local ingestion checks
+![Architecture of document ingestion and guarded question answering](docs/images/architecture.png)
 
-Run `python -m unittest discover -s tests` after installing the dependencies. The tests use an in-memory Cloud Storage substitute, the sample corpus, and the actual text, PDF, DOCX, and PPTX readers and chunker. No cloud credentials are required.
+## Local verification
+
+Install the project dependencies and `pytest`, then run `LITELLM_LOCAL_MODEL_COST_MAP=True python -m pytest -q`. The tests cover the sample corpus with real parsers, dense retrieval with local Qdrant, and Streamlit startup and chat with controlled service adapters. No cloud credentials are required. See the [verification handoff](docs/LOCAL_VERIFICATION.md) for scope and runtime limits.
 
 Processing skips unsupported objects and files with no extractable text. It rejects duplicate processed filenames before writing any records. Existing processed JSON names and fields are supported. Processing does not remove earlier records for deleted or newly blank files. Cloud Storage writes can still finish partially if a parser or upload fails.
 

@@ -13,7 +13,7 @@ RUN python -c "from fastembed import SparseTextEmbedding; SparseTextEmbedding(mo
 
 COPY hr_assistant/ ./hr_assistant/
 COPY data/ ./data/
-COPY app.py ingest.py evaluate.py main.py demo_reliability.py redteam_test.py ./
+COPY app.py ingest.py evaluate.py main.py demo_reliability.py ./
 
 ENV PORT=8080
 EXPOSE 8080

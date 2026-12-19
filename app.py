@@ -8,6 +8,7 @@ import uuid
 
 import streamlit as st
 
+from hr_assistant import config
 from hr_assistant.logging_config import configure_logging
 from hr_assistant.pipeline import (
     INPUT_BLOCKED_MESSAGE,
@@ -25,9 +26,6 @@ check_langsmith_tracing()  # logs once whether this run is traced
 st.set_page_config(page_title="HR Policy Assistant", page_icon="🤖")
 st.title("🤖 HR Policy Assistant")
 st.caption("Ask me anything about company HR policy - leave, WFH, notice period, and more.")
-
-from hr_assistant import config
-
 
 def _auth_configured() -> bool:
     """True only when Streamlit's [auth] block is present (i.e. the
@@ -64,7 +62,12 @@ def get_agent():
     return build_hr_assistant()  # (agent, cache) - the guarded, cached, clean-collection stack
 
 
-agent, cache = get_agent()
+try:
+    agent, cache = get_agent()
+except config.MissingConfigurationError as exc:
+    st.error(str(exc))
+    st.info("Copy .env.example to .env, set the required values, and reload the app.")
+    st.stop()
 
 if "thread_id" not in st.session_state:
     # One thread_id per browser session - keeps this conversation's memory

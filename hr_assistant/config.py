@@ -5,6 +5,7 @@ system-prompt text lives next door in prompts.py (02).
 """
 
 import os
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -167,6 +168,10 @@ JUDGE_MODEL_NAME = os.getenv("JUDGE_MODEL_NAME", "openai/gpt-oss-120b")
 # System-prompt text: hr_assistant/prompts.py (02).
 
 
+class MissingConfigurationError(ValueError):
+    """Required service configuration is absent."""
+
+
 def check_api_keys() -> None:
     """Stop early with a clear message if a required key/config is missing."""
     missing = [
@@ -180,4 +185,4 @@ def check_api_keys() -> None:
         if not value
     ]
     if missing:
-        raise ValueError(f"Missing required .env values: {', '.join(missing)}")
+        raise MissingConfigurationError(f"Missing required .env values: {', '.join(missing)}")
