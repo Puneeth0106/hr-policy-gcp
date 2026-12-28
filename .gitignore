@@ -30,3 +30,7 @@ commands-security.md
 commands-deployment.md
 
 plan.csv
+
+.env.*
+!.env.example
+*.log

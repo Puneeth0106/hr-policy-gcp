@@ -16,4 +16,4 @@ The prior Dockerfile referenced an excluded script that was absent from the buil
 
 Run a configured end-to-end session before relying on this deployment. Live GCS, Qdrant hybrid search, Jina, Vertex AI, the Groq fallback, guardrails, Google OAuth, hosted CI, and Cloud Run have yet to be verified here. Final answer citations are model output, beyond the excerpt checks exercised by the retrieval tests. Review the app's local open mode and Cloud Run authentication setup before exposing the service.
 
-The source and sample corpus are retained for local work. Confirm permission to redistribute both before uploading a repository or opening a PR.
+The repository was published publicly on the owner's explicit instruction. Source attribution is retained; no upstream license is asserted. The sample corpus comes from the public upstream Academy project, including the eight non-HR reliability examples. No company-specific user documents or configured credentials were added. Hosted CI reruns the offline tests on Python 3.13.
