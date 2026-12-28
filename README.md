@@ -54,3 +54,7 @@ Read `docs/` in order:
 **Deployment & governance** - [11 GCP, APIs & IAM](docs/11-gcp-apis-and-iam.md) · [12 Containerization & Cloud Run](docs/12-containerization-and-cloud-run.md) · [13 Access Control](docs/13-access-control.md) · [14 LLM Routing & Fallback](docs/14-llm-routing.md) · [15 Content Guardrails](docs/15-content-guardrails.md) · [16 Hosting Architecture](docs/16-hosting-architecture.md)
 
 **Troubleshooting** - [17 Troubleshooting](docs/17-troubleshooting.md) (every error hit during build + deploy, and its fix)
+
+## Attribution and publication scope
+
+Based on [d-hackmt/HR-RAG-WITH-GCP](https://github.com/d-hackmt/HR-RAG-WITH-GCP) and the Academy project resources. Upstream attribution is retained. No source license was identified, and this repository does not assert a new license for that material. The included policy and non-HR reliability corpus is the upstream example corpus, rather than private user business records. Local processing, citation and startup fixes are retained in the commit history. GitHub Actions verifies the offline suite on Python 3.13; cloud deployment still needs configured services and separate validation.
